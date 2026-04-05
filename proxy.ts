@@ -1,0 +1,19 @@
+import { getSessionCookie } from "better-auth/cookies"
+import { NextRequest, NextResponse } from "next/server"
+
+export async function proxy(request: NextRequest) {
+  const sessionCookie = getSessionCookie(request)
+
+  if (!sessionCookie && (
+    request.nextUrl.pathname.startsWith("/dashboard") ||
+    request.nextUrl.pathname.startsWith("/settings")
+  )) {
+    return NextResponse.redirect(new URL("/sign-in", request.url))
+  }
+
+  return NextResponse.next()
+}
+
+export const config = {
+  matcher: ["/dashboard/:path*", "/settings/:path*"],
+}
